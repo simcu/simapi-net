@@ -89,6 +89,13 @@ public class SimApiOptions
     public bool EnableForwardHeaders { get; set; } = true;
 
     /// <summary>
+    /// 路由统一前缀，例如 /api
+    /// 配置后仅允许以此前缀开头的请求访问，并在路由前剥离该前缀。
+    /// 默认: 空（不启用）
+    /// </summary>
+    public string? RoutePrefix { get; set; }
+
+    /// <summary>
     /// 将所有的url都格式化为小写字母
     /// default: true
     /// </summary>

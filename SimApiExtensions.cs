@@ -450,6 +450,23 @@ public static class SimApiExtensions
         var options = builder.Services.GetRequiredService<SimApiOptions>();
         var logger = builder.Services.GetRequiredService<ILogger<SimApiOptions>>();
         UseSimApi((IHost)builder);
+        var routePrefix = NormalizeRoutePrefix(options.RoutePrefix);
+        if (routePrefix != null)
+        {
+            logger.LogInformation("开始配置RoutePrefix: {RoutePrefix}", routePrefix);
+            builder.Use(async (ctx, next) =>
+            {
+                if (!ctx.Request.Path.StartsWithSegments(routePrefix))
+                {
+                    ctx.Response.StatusCode = 404;
+                    return;
+                }
+
+                await next();
+            });
+            builder.UsePathBase(routePrefix);
+        }
+
         if (options.EnableForwardHeaders)
         {
             logger.LogInformation("开始配置ForwardedHeaders...");
@@ -566,5 +583,16 @@ public static class SimApiExtensions
         }
 
         return builder;
+    }
+
+    private static string? NormalizeRoutePrefix(string? routePrefix)
+    {
+        if (string.IsNullOrWhiteSpace(routePrefix))
+        {
+            return null;
+        }
+
+        var trimmed = routePrefix.Trim().Trim('/');
+        return trimmed.Length == 0 ? null : $"/{trimmed}";
     }
 }
