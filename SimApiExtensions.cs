@@ -450,6 +450,14 @@ public static class SimApiExtensions
         var options = builder.Services.GetRequiredService<SimApiOptions>();
         var logger = builder.Services.GetRequiredService<ILogger<SimApiOptions>>();
         UseSimApi((IHost)builder);
+
+        // 统一异常中间件放在最外层，确保 RoutePrefix 的 404 也走统一错误响应
+        if (options.EnableSimApiException)
+        {
+            logger.LogInformation("开始配置SimApiException...");
+            builder.UseMiddleware<SimApiExceptionMiddleware>();
+        }
+
         var routePrefix = NormalizeRoutePrefix(options.RoutePrefix);
         if (routePrefix != null)
         {
@@ -556,12 +564,6 @@ public static class SimApiExtensions
         {
             logger.LogInformation("开始配置SimApiRequestLog...");
             builder.UseMiddleware<SimApiRequestLogMiddleware>();
-        }
-
-        if (options.EnableSimApiException)
-        {
-            logger.LogInformation("开始配置SimApiException...");
-            builder.UseMiddleware<SimApiExceptionMiddleware>();
         }
 
         if (options.EnableLowerUrl)
